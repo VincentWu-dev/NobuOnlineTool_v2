@@ -159,8 +159,11 @@ def follow_combat_loop(hwnd, automation, state_check, nobu_action, stop_event, u
     print("[跟隨戰鬥] 任務開始")
     battle_count = 0
     current_state = DungeonState.IDLE  # 使用 DungeonState 管理狀態
+    is_used = False
     
     VK_ENTER = NobunagaVKKey.VK_ENTER.value
+    VK_ESCAPE = NobunagaVKKey.VK_ESCAPE.value
+
     # 假設物品圖片路徑，可根據實際需求修改
     ITEM_IMAGE_PATH = 'img/選單_物品.png' 
     CONFIRM_IMAGE_PATH = 'img/對話_確定.png'
@@ -171,13 +174,19 @@ def follow_combat_loop(hwnd, automation, state_check, nobu_action, stop_event, u
             if state_check.is_combat_in(hwnd, automation):
                 print("[跟隨戰鬥] 偵測到戰鬥開始，切換至戰鬥中狀態")
                 current_state = DungeonState.IN_BATTLE
+                is_used = False
+
 
         # --- 狀態 2: 戰鬥中 (檢查物品) ---
         elif current_state == DungeonState.IN_BATTLE:
-            if item_use:
+            if item_use and not is_used:
                 # 檢查是否有物品圖片，有則點擊
                 if automation.find_image_click(hwnd, ITEM_IMAGE_PATH):
                     print(f"[跟隨戰鬥] 偵測到物品，執行點擊: {ITEM_IMAGE_PATH}")
+                    time.sleep(0.3)
+                    automation.send_key(hwnd, VK_ENTER, hold_time=0.1)
+                    is_used = True
+
             
             # 檢查是否戰鬥結束
             if state_check.is_combat_end(hwnd, automation):
@@ -201,6 +210,10 @@ def follow_combat_loop(hwnd, automation, state_check, nobu_action, stop_event, u
                 else:
                     # 畫面未消失則送出 Enter
                     automation.send_key(hwnd, VK_ENTER, hold_time=0.1)
+                    time.sleep(0.2)
+                    automation.send_key(hwnd, VK_ESCAPE, hold_time=0.1)
+
+        # 全域微小停頓避免 CPU 過高
 
         time.sleep(0.5)  # 避免迴圈過快
     print("[跟隨戰鬥] 任務已停止")
