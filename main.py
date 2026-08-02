@@ -115,13 +115,13 @@ class NobunagaToolApp:
         frame_right.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
         
         self.lb_features = tk.Listbox(frame_right, font=("Microsoft JhengHei", 10), exportselection=False)
-        features = ["稼業連點", "冥宮掛機", "跟隨戰鬥","冥泉掛機", "測試選項一", "測試選項二"]
+        features = ["稼業連點", "冥宮掛機", "跟隨戰鬥", "冥泉掛機", "XML設定檔執行", "測試選項一", "測試選項二"]
         for f in features:
             self.lb_features.insert(tk.END, f)
         self.lb_features.pack(fill=tk.BOTH, expand=True)
         
-        btn_run = tk.Button(frame_right, text="執行功能", command=self.run_feature, bg="#e1e1e1")
-        btn_run.pack(fill=tk.X, pady=5)
+        self.btn_run = tk.Button(frame_right, text="執行功能", command=self.run_feature, bg="#e1e1e1")
+        self.btn_run.pack(fill=tk.X, pady=5)
 
         btn_stop = tk.Button(frame_right, text="停止執行", command=self.stop_feature, bg="#ffcccc")
         btn_stop.pack(fill=tk.X)
@@ -187,32 +187,45 @@ class NobunagaToolApp:
         hwnd = target_win[0]
         feature_name = self.lb_features.get(feat_idx[0])
 
+        xml_path = None
+        if feature_name == "XML設定檔執行":
+            from tkinter import filedialog
+            xml_path = filedialog.askopenfilename(
+                title="選擇 XML 設定檔",
+                filetypes=[("XML files", "*.xml"), ("All files", "*.*")]
+            )
+            if not xml_path:
+                return
+
         # 檢查目前是否有正在執行的任務，若有則先結束它
         if self.task_thread and self.task_thread.is_alive():
             print(f"偵測到任務仍在執行，正在請求停止並排程啟動: {feature_name}")
             self.stop_feature()
             # 使用非阻塞方式等待並啟動
-            self._wait_for_thread_and_run(hwnd, target_win[1], feature_name)
+            self._wait_for_thread_and_run(hwnd, target_win[1], feature_name, xml_path)
         else:
-            self._start_task_thread(hwnd, target_win[1], feature_name)
+            self._start_task_thread(hwnd, target_win[1], feature_name, xml_path)
 
-    def _wait_for_thread_and_run(self, hwnd, title, feature_name):
+    def _wait_for_thread_and_run(self, hwnd, title, feature_name, xml_path=None):
         """非阻塞等待執行緒結束後再啟動"""
         if self.task_thread and self.task_thread.is_alive():
             # 每 100 毫秒檢查一次，主迴圈不會被卡死
-            self.root.after(100, lambda: self._wait_for_thread_and_run(hwnd, title, feature_name))
+            self.root.after(100, lambda: self._wait_for_thread_and_run(hwnd, title, feature_name, xml_path))
         else:
             print(f"舊執行緒已成功釋放，啟動新功能: {feature_name}")
-            self._start_task_thread(hwnd, title, feature_name)
+            self._start_task_thread(hwnd, title, feature_name, xml_path)
 
-    def _start_task_thread(self, hwnd, title, feature_name):
+    def _start_task_thread(self, hwnd, title, feature_name, xml_path=None):
         """重設訊號並正式啟動執行緒"""
         # 重設停止訊號
         self.stop_event.clear()
 
+        # 將執行功能按鍵反白，不可點擊
+        self.btn_run.config(state='disabled')
+
         self.task_thread = threading.Thread(
             target=self._execute_feature_logic, 
-            args=(hwnd, title, feature_name), 
+            args=(hwnd, title, feature_name, xml_path), 
             daemon=True
         )
         self.task_thread.start()
@@ -222,7 +235,7 @@ class NobunagaToolApp:
         self.stop_event.set()
         print("已發送停止指令...")
 
-    def _execute_feature_logic(self, hwnd, title, feature_name):
+    def _execute_feature_logic(self, hwnd, title, feature_name, xml_path=None):
         """在背景執行個項功能的具體邏輯"""
         try:
             print(f"--- 啟動背景任務: {feature_name} (視窗: {title}) ---")
@@ -233,7 +246,18 @@ class NobunagaToolApp:
             except Exception as e:
                 print(f"pywinauto 連接失敗: {e}")
 
-            if feature_name == "稼業連點":
+            if feature_name == "XML設定檔執行":
+                from xml_automation import XmlAutomationEngine
+                engine = XmlAutomationEngine(
+                    hwnd, self.auto, self.state_check, self.nobu_action, self.stop_event
+                )
+                engine.on('floor_advance', lambda: self._update_dungeon_floor(
+                    int(engine.vars.get('floor_count', 0))
+                ))
+                engine.load(xml_path)
+                engine.run(item_use=self.item_use_var.get())
+
+            elif feature_name == "稼業連點":
                 # 呼叫獨立的稼業邏輯
                 # template_path 可以改成你實際的圖檔路徑，例如 "finish_icon.png"
                 crafting_logic.start_crafting_loop(
@@ -263,7 +287,6 @@ class NobunagaToolApp:
                     update_floor_callback=self._update_dungeon_floor
                 )
 
-
             elif feature_name == "測試選項一":
                 # 範例：發送 a 鍵 (0x41)
                 #self.auto.send_key(hwnd, 0x41, hold_time=0.2)
@@ -290,6 +313,9 @@ class NobunagaToolApp:
                 
         except Exception as e:
             print(f"執行功能時發生錯誤: {e}")
+        finally:
+            # 執行功能完畢或者被停止，將按鍵恢復成可以點擊狀態
+            self.root.after(0, lambda: self.btn_run.config(state='normal'))
 
     def _update_dungeon_floor(self, floor_number):
         """更新主畫面顯示的冥宮樓層數"""

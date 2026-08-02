@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile name="測試三次ESC">
+
+  <loop interval="500">
+    <repeat count="3">
+      <send_key key="ESCAPE" hold="100"/>
+      <sleep ms="300"/>
+    </repeat>
+    <log text="已送出三次 ESC"/>
+    <break/>
+  </loop>
+
+</profile>

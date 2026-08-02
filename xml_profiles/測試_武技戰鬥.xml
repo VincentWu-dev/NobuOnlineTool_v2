@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile name="測試_武技戰鬥">
+  <statemachine initial="STEP7" global_interval="400">
+
+    <state name="STEP7">
+      <log text="步驟7: W,L 直到淺井長政_天下武技, 呼叫第五組"/>
+      <loop_until image="img/淺井長政_天下武技.png" max="100" interval="500">
+        <send_key key="W" hold="100"/>
+        <sleep ms="200"/>
+        <send_key key="L" hold="100"/>
+      </loop_until>
+      <call_python func="menu_team_hero_select" kwargs="hero_team_index=5"/>
+      <goto state="STEP8"/>
+    </state>
+
+    <state name="STEP8">
+      <log text="步驟8: L 直到淺井長政_天下武技, 再 Enter"/>
+      <send_key key="ENTER" hold="100"/>
+      <loop_until image="img/淺井長政_天下武技.png" max="100" interval="500">
+        <send_key key="L" hold="100"/>
+      </loop_until>
+      <send_key key="ENTER" hold="100"/>
+      <goto state="STEP9"/>
+    </state>
+
+    <state name="STEP9">
+      <log text="步驟9: Enter 直到進入戰鬥"/>
+      <loop_until image="img/戰鬥中.png" max="100" interval="500">
+        <send_key key="ENTER" hold="100"/>
+      </loop_until>
+      <goto state="STEP10"/>
+    </state>
+
+    <state name="STEP10">
+      <log text="步驟10: 等待戰鬥結束 (最多5分鐘)"/>
+      <loop_until image="img/戰鬥結束_剩下.png" max="600" interval="500"/>
+      <goto state="STEP11"/>
+    </state>
+
+    <state name="STEP11">
+      <log text="步驟11: BATTLE_END檢查 (等待離開戰鬥畫面)"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="500"/>
+      <transition target="STEP12" condition="image_not_found" image="img/戰鬥中.png"/>
+    </state>
+
+    <state name="STEP12">
+      <log text="步驟12: W, 然後 Q/L 直到大會嚮導"/>
+      <send_key key="W" hold="100"/>
+      <sleep ms="200"/>
+      <loop_until image="img/大會嚮導.png" max="100" interval="500">
+        <send_key key="Q" hold="100"/>
+        <sleep ms="200"/>
+        <send_key key="L" hold="100"/>
+      </loop_until>
+      <send_key key="ENTER" hold="100"/>
+      <goto state="STEP13"/>
+    </state>
+
+    <state name="STEP13">
+      <log text="步驟13: 檢查返回城下町"/>
+      <if image="img/返回城下町.png">
+        <send_key key="I" hold="100"/>
+        <sleep ms="200"/>
+        <send_key key="ENTER" hold="100"/>
+        <goto state="STEP14"/>
+      </if>
+      <else>
+        <send_key key="ENTER" hold="100"/>
+      </else>
+    </state>
+
+    <state name="STEP14">
+      <log text="測試完成"/>
+      <stop/>
+    </state>
+
+  </statemachine>
+</profile>

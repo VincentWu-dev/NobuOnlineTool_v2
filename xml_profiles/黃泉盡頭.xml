@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile name="黃泉盡頭-第一關">
+  <param name="engage_count" default="0" type="int"/>
+
+  <statemachine initial="FIND_TARGET" global_interval="400">
+
+    <state name="FIND_TARGET">
+      <ensure_image image="img/水滴使者.png" max="60" interval="600">
+        <send_key key="D" hold="100"/>
+        <sleep ms="200"/>
+        <send_key key="J" hold="100"/>
+      </ensure_image>
+      <transition target="HANDLE_DIALOG"/>
+    </state>
+
+    <state name="HANDLE_DIALOG">
+      <send_key key="ENTER" hold="100"/>
+      <if image="img/YN_確定.png">
+        <find_click image="img/YN_確定.png"/>
+      </if>
+      <if image="img/未擊破所有敵人.png">
+        <repeat count="3">
+          <send_key key="ESCAPE" hold="100"/>
+          <sleep ms="200"/>
+        </repeat>
+        <goto state="ENGAGE"/>
+      </if>
+      <transition target="HANDLE_DIALOG"/>
+    </state>
+
+    <state name="ENGAGE">
+      <send_key key="A" hold="100"/>
+      <sleep ms="100"/>
+      <send_key key="J" hold="100"/>
+      <if_not image="img/水滴使者.png">
+        <send_key key="ENTER"/>
+        <sleep ms="500"/>
+      </if_not>
+      <transition target="IN_BATTLE" condition="image_found" image="img/戰鬥中.png"/>
+    </state>
+
+    <state name="IN_BATTLE">
+      <sleep ms="1000"/>
+      <transition target="BATTLE_END" condition="image_found" image="img/戰鬥結束_剩下.png"/>
+      <transition target="DEATH_CHECK" condition="image_found" image="img/成佛圖示.png"/>
+    </state>
+
+    <state name="BATTLE_END">
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="500"/>
+      <transition target="DEATH_CHECK"/>
+    </state>
+
+    <state name="DEATH_CHECK">
+      <if image="img/成佛圖示.png">
+        <send_key key="ENTER" hold="100"/>
+        <sleep ms="500"/>
+        <find_click image="img/YN_確定.png"/>
+        <sleep ms="3000"/>
+        <goto state="RECALL_PARTY"/>
+      </if>
+      <else>
+        <set var="engage_count" value="${engage_count + 1}"/>
+        <set var="engage_done" value="${engage_count // 3}"/>
+        <sleep ms="1000"/>
+        <if var_enabled="engage_done">
+          <goto state="DONE"/>
+        </if>
+        <if var_not="engage_done">
+          <goto state="ENGAGE"/>
+        </if>
+      </else>
+    </state>
+
+    <state name="RECALL_PARTY">
+      <call_python func="menu_team_hero_select" kwargs="hero_team_index=3"/>
+      <sleep ms="1000"/>
+      <transition target="DONE"/>
+    </state>
+
+    <state name="DONE">
+      <log text="黃泉盡頭第一關完成"/>
+      <stop/>
+    </state>
+
+  </statemachine>
+</profile>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile name="跟隨戰鬥">
+  <param name="item_use" type="bool" default="true"/>
+
+  <statemachine initial="IDLE" global_interval="500">
+
+    <state name="IDLE">
+      <set var="item_used" value="false"/>
+      <transition target="IN_BATTLE" condition="image_found" image="img/戰鬥中.png"/>
+    </state>
+
+    <state name="IN_BATTLE">
+      <if var_enabled="item_use" var_not="item_used">
+        <find_click image="img/選單_物品.png"/>
+        <sleep ms="300"/>
+        <send_key key="ENTER" hold="100"/>
+        <set var="item_used" value="true"/>
+      </if>
+      <transition target="BATTLE_END" condition="image_found" image="img/戰鬥結束_剩下.png"/>
+    </state>
+
+    <state name="BATTLE_END">
+      <sleep ms="500"/>
+      <if image="img/對話_確定.png">
+        <find_click image="img/對話_確定.png"/>
+      </if>
+      <else>
+        <send_key key="ENTER" hold="100"/>
+        <sleep ms="200"/>
+        <send_key key="ESCAPE" hold="100"/>
+      </else>
+      <transition target="IDLE" condition="image_not_found" image="img/戰鬥中.png"/>
+    </state>
+
+  </statemachine>
+</profile>

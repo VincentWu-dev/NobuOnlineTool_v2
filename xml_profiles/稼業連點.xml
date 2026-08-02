@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile name="稼業連點">
+  <param name="stop_image" type="string" default="img/材料不夠.png"/>
+
+  <loop interval="150">
+    <send_key key="ENTER" hold="50"/>
+    <if image="${stop_image}">
+      <log text="偵測到停止圖像，自動停止"/>
+      <break/>
+    </if>
+  </loop>
+</profile>

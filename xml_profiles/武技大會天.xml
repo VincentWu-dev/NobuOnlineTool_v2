@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile name="武技大會天">
+
+  <statemachine initial="STEP1" global_interval="400">
+
+    <state name="STEP1">
+      <log text="步驟1: 開啟大會並按 L 直到出現大會嚮導"/>
+      <send_key key="D" hold="100"/>
+      <sleep ms="300"/>
+      <loop_until image="img/大會嚮導.png" max="100" interval="500">
+        <send_key key="L" hold="100"/>
+      </loop_until>
+      <goto state="STEP2"/>
+    </state>
+
+    <state name="STEP2">
+      <log text="步驟2: 按 Enter 直到出現達成報告"/>
+      <loop_until image="img/達成報告.png" max="100" interval="500">
+        <send_key key="ENTER" hold="100"/>
+      </loop_until>
+      <goto state="STEP3"/>
+    </state>
+
+    <state name="STEP3">
+      <log text="步驟3: 選擇淺井家臣團"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="300"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="300"/>
+      <repeat count="10">
+        <send_key key="K" hold="100"/>
+        <sleep ms="300"/>
+      </repeat>
+      <if image="img/淺井家臣團_10.png">
+        <send_key key="ENTER" hold="100"/>
+        <goto state="STEP4"/>
+      </if>
+      <else>
+        <send_key key="ESCAPE" hold="100"/>
+        <goto state="STEP2"/>
+      </else>
+    </state>
+
+    <state name="STEP4">
+      <log text="步驟4: 進入大會"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="300"/>
+      <send_key key="I" hold="100"/>
+      <sleep ms="300"/>
+      <send_key key="ENTER" hold="100"/>
+      <goto state="STEP5"/>
+    </state>
+
+    <state name="STEP5">
+      <log text="步驟5: 確認報名"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="300"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="300"/>
+      <if image="img/YN_確定.png">
+        <send_key key="ENTER" hold="100"/>
+        <goto state="DONE"/>
+      </if>
+      <else>
+        <send_key key="ESCAPE" hold="100"/>
+        <goto state="STEP4"/>
+      </else>
+    </state>
+
+    <state name="DONE">
+      <log text="武技大會天完成"/>
+      <stop/>
+    </state>
+
+  </statemachine>
+</profile>

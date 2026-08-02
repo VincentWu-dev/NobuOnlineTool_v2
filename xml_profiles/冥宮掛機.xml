@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile name="冥宮掛機">
+  <param name="hero_team_index" type="int" default="3"/>
+
+  <statemachine initial="INIT" global_interval="400">
+
+    <state name="INIT">
+      <ensure_image image="img/對象NPC.png" max="30" interval="1000">
+        <send_key key="Y" hold="200"/>
+      </ensure_image>
+      <set var="floor_count" value="0"/>
+      <transition target="FINDING_TARGET"/>
+    </state>
+
+    <state name="FINDING_TARGET">
+      <send_key key="ENTER"/>
+      <send_key key="W" hold="300"/>
+      <transition target="IN_BATTLE" condition="image_found" image="img/戰鬥中.png"/>
+    </state>
+
+    <state name="IN_BATTLE">
+      <sleep ms="1000"/>
+      <transition target="BATTLE_END" condition="image_found" image="img/戰鬥結束_剩下.png"/>
+      <transition target="DEATH_CHECK" condition="image_found" image="img/成佛圖示.png"/>
+    </state>
+
+    <state name="BATTLE_END">
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="500"/>
+      <transition target="NEXT_FLOOR" condition="image_not_found" image="img/戰鬥中.png"/>
+    </state>
+
+    <state name="DEATH_CHECK">
+      <if image="img/成佛圖示.png">
+        <send_key key="ENTER" hold="100"/>
+        <sleep ms="500"/>
+        <find_click image="img/YN_確定.png"/>
+        <sleep ms="3000"/>
+      </if>
+      <else>
+        <call_python func="move_head_north"/>
+        <sleep ms="1000"/>
+        <goto state="RECALL_PARTY"/>
+      </else>
+    </state>
+
+    <state name="RECALL_PARTY">
+      <call_python func="menu_team_hero_select" kwargs="hero_team_index=${hero_team_index}"/>
+      <sleep ms="1000"/>
+      <transition target="FINDING_TARGET"/>
+    </state>
+
+    <state name="NEXT_FLOOR">
+      <if image="img/是否移動下一層.png">
+        <send_key key="J" hold="200"/>
+        <send_key key="ENTER"/>
+        <set var="floor_count" value="${floor_count + 1}"/>
+        <event name="floor_advance"/>
+        <sleep ms="3000"/>
+        <goto state="FINDING_TARGET"/>
+      </if>
+      <else>
+        <send_key key="ENTER"/>
+        <send_key key="W" hold="300"/>
+      </else>
+    </state>
+
+  </statemachine>
+</profile>

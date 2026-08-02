@@ -93,11 +93,11 @@ class NobunagaAutomation:
                     roi_center_y = (end_y - start_y) // 2
 
                     if self.debug_mode:
-                        print(f"DEBUG: 匹配中心({match_center_x},{match_center_y}), ROI中心({roi_center_x},{roi_center_y})")
+                        print(f"DEBUG: {template_path} 匹配中心({match_center_x},{match_center_y}), ROI中心({roi_center_x},{roi_center_y})")
 
                     if abs(match_center_x - roi_center_x) > 10 or abs(match_center_y - roi_center_y) > 10:
                         if self.debug_mode:
-                            print("DEBUG: 偏移量過大，判定為不符合中心點條件。")
+                            print(f"DEBUG: {template_path} 偏移量過大，判定為不符合中心點條件。")
                         match_found = False # 如果中心點不符合，則視為未找到
 
                 if match_found:
@@ -114,12 +114,13 @@ class NobunagaAutomation:
                     print(f"DEBUG: 未找到圖像 {template_path}, 相似度: {max_val:.4f} (低於門檻 {threshold})")
 
             # Display debug canvas if debug_mode is True, regardless of match_found
-            '''
+            
             if self.debug_mode and debug_canvas is not None:
-                cv2.imshow("Automation Debug - find_image", debug_canvas)
+                img_name = template_path.split('/')[-1].split('\\')[-1]
+                cv2.imshow(f"Debug: {img_name}", debug_canvas)
                 cv2.waitKey(500) # Display for 0.5 seconds
                 cv2.destroyAllWindows() # Close the window after display
-            '''
+            
 
             return result_coords
         except Exception as e:
