@@ -22,7 +22,27 @@
     </state>
 
     <state name="STEP3">
-      <log text="步驟3: 選擇淺井家臣團"/>
+      <log text="步驟3: 點擊達成報告, 否則 Enter 重試, 再失敗 Esc 回到步驟2"/>
+      <find_click image="img/達成報告.png"/>
+      <sleep ms="300"/>
+      <if image="img/達成報告.png">
+        <goto state="STEP4"/>
+      </if>
+      <else>
+        <send_key key="ENTER" hold="100"/>
+        <sleep ms="300"/>
+        <if image="img/達成報告.png">
+          <goto state="STEP4"/>
+        </if>
+        <else>
+          <send_key key="ESCAPE" hold="100"/>
+          <goto state="STEP2"/>
+        </else>
+      </else>
+    </state>
+
+    <state name="STEP4">
+      <log text="步驟4: 選擇淺井家臣團"/>
       <send_key key="ENTER" hold="100"/>
       <sleep ms="300"/>
       <send_key key="ENTER" hold="100"/>
@@ -33,7 +53,7 @@
       </repeat>
       <if image="img/淺井家臣團_10.png">
         <send_key key="ENTER" hold="100"/>
-        <goto state="STEP4"/>
+        <goto state="STEP5"/>
       </if>
       <else>
         <send_key key="ESCAPE" hold="100"/>
@@ -41,18 +61,18 @@
       </else>
     </state>
 
-    <state name="STEP4">
-      <log text="步驟4: 進入大會"/>
+    <state name="STEP5">
+      <log text="步驟5: 進入大會"/>
       <send_key key="ENTER" hold="100"/>
       <sleep ms="300"/>
       <send_key key="I" hold="100"/>
       <sleep ms="300"/>
       <send_key key="ENTER" hold="100"/>
-      <goto state="STEP5"/>
+      <goto state="STEP6"/>
     </state>
 
-    <state name="STEP5">
-      <log text="步驟5: 確認報名"/>
+    <state name="STEP6">
+      <log text="步驟6: 確認報名"/>
       <send_key key="ENTER" hold="100"/>
       <sleep ms="300"/>
       <send_key key="ENTER" hold="100"/>
@@ -63,7 +83,7 @@
       </if>
       <else>
         <send_key key="ESCAPE" hold="100"/>
-        <goto state="STEP4"/>
+        <goto state="STEP5"/>
       </else>
     </state>
 

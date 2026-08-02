@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile name="武技大會天_武技戰鬥">
+
+  <statemachine initial="STEP1" global_interval="400">
+
+    <state name="STEP1">
+      <log text="步驟1: 開啟大會並按 L 直到出現大會嚮導"/>
+      <send_key key="D" hold="100"/>
+      <sleep ms="300"/>
+      <loop_until image="img/大會嚮導.png" max="100" interval="500">
+        <send_key key="L" hold="100"/>
+      </loop_until>
+      <goto state="STEP2"/>
+    </state>
+
+    <state name="STEP2">
+      <log text="步驟2: 按 Enter 直到出現達成報告"/>
+      <loop_until image="img/達成報告.png" max="100" interval="500">
+        <send_key key="ENTER" hold="100"/>
+      </loop_until>
+      <goto state="STEP3"/>
+    </state>
+
+    <state name="STEP3">
+      <log text="步驟3: 點擊達成報告, 否則 Enter 重試, 再失敗 Esc 回到步驟2"/>
+      <find_click image="img/達成報告.png"/>
+      <sleep ms="300"/>
+      <if image="img/達成報告.png">
+        <goto state="STEP4"/>
+      </if>
+      <else>
+        <send_key key="ENTER" hold="100"/>
+        <sleep ms="300"/>
+        <if image="img/達成報告.png">
+          <goto state="STEP4"/>
+        </if>
+        <else>
+          <send_key key="ESCAPE" hold="100"/>
+          <goto state="STEP2"/>
+        </else>
+      </else>
+    </state>
+
+    <state name="STEP4">
+      <log text="步驟4: 選擇淺井家臣團"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="300"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="300"/>
+      <repeat count="10">
+        <send_key key="K" hold="100"/>
+        <sleep ms="300"/>
+      </repeat>
+      <if image="img/淺井家臣團_10.png">
+        <send_key key="ENTER" hold="100"/>
+        <goto state="STEP5"/>
+      </if>
+      <else>
+        <send_key key="ESCAPE" hold="100"/>
+        <goto state="STEP2"/>
+      </else>
+    </state>
+
+    <state name="STEP5">
+      <log text="步驟5: 進入大會"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="300"/>
+      <send_key key="I" hold="100"/>
+      <sleep ms="300"/>
+      <send_key key="ENTER" hold="100"/>
+      <goto state="STEP6"/>
+    </state>
+
+    <state name="STEP6">
+      <log text="步驟6: 確認報名"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="300"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="300"/>
+      <if image="img/YN_確定.png">
+        <send_key key="ENTER" hold="100"/>
+        <goto state="STEP7"/>
+      </if>
+      <else>
+        <send_key key="ESCAPE" hold="100"/>
+        <goto state="STEP5"/>
+      </else>
+    </state>
+
+    <state name="STEP7">
+      <log text="步驟7: 1秒後開始, W,L 直到淺井長政_天下武技, 呼叫第五組"/>
+      <sleep ms="2000"/>
+      <loop_until image="img/淺井長政_天下武技.png" max="100" interval="500">
+        <send_key key="W" hold="100"/>
+        <sleep ms="200"/>
+        <send_key key="L" hold="100"/>
+      </loop_until>
+      <call_python func="menu_team_hero_select" kwargs="hero_team_index=5"/>
+      <goto state="STEP8"/>
+    </state>
+
+    <state name="STEP8">
+      <log text="步驟8: L 直到淺井長政_天下武技, 再 Enter"/>
+      <send_key key="ENTER" hold="100"/>
+      <loop_until image="img/淺井長政_天下武技.png" max="100" interval="500">
+        <send_key key="L" hold="100"/>
+      </loop_until>
+      <send_key key="ENTER" hold="100"/>
+      <goto state="STEP9"/>
+    </state>
+
+    <state name="STEP9">
+      <log text="步驟9: Enter 直到進入戰鬥"/>
+      <loop_until image="img/戰鬥中.png" max="100" interval="500">
+        <send_key key="ENTER" hold="100"/>
+      </loop_until>
+      <goto state="STEP10"/>
+    </state>
+
+    <state name="STEP10">
+      <log text="步驟10: 等待戰鬥結束 (最多5分鐘)"/>
+      <loop_until image="img/戰鬥結束_剩下.png" max="600" interval="500"/>
+      <goto state="STEP11"/>
+    </state>
+
+    <state name="STEP11">
+      <log text="步驟11: BATTLE_END檢查 (等待離開戰鬥畫面)"/>
+      <send_key key="ENTER" hold="100"/>
+      <sleep ms="500"/>
+      <transition target="STEP12" condition="image_not_found" image="img/戰鬥中.png"/>
+    </state>
+
+    <state name="STEP12">
+      <log text="步驟12: W, 然後 Q/L 直到大會嚮導"/>
+      <repeat count="2">
+        <send_key key="W" hold="100"/>
+        <sleep ms="200"/>
+      </repeat>
+      <loop_until image="img/大會嚮導.png" max="100" interval="500">
+        <send_key key="Q" hold="100"/>
+        <sleep ms="200"/>
+        <send_key key="L" hold="100"/>
+      </loop_until>
+      <send_key key="ENTER" hold="100"/>
+      <goto state="STEP13"/>
+    </state>
+
+    <state name="STEP13">
+      <log text="步驟13: 檢查返回城下町"/>
+      <if image="img/返回城下町.png">
+        <send_key key="I" hold="100"/>
+        <sleep ms="200"/>
+        <send_key key="ENTER" hold="100"/>
+        <goto state="STEP14"/>
+      </if>
+      <else>
+        <send_key key="ENTER" hold="100"/>
+      </else>
+    </state>
+
+    <state name="STEP14">
+      <log text="一輪完成, 2秒後回到步驟1"/>
+      <sleep ms="2000"/>
+      <goto state="STEP1"/>
+    </state>
+
+  </statemachine>
+</profile>

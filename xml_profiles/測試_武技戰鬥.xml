@@ -46,8 +46,10 @@
 
     <state name="STEP12">
       <log text="步驟12: W, 然後 Q/L 直到大會嚮導"/>
+      <repeat count="2">
       <send_key key="W" hold="100"/>
       <sleep ms="200"/>
+      </repeat>
       <loop_until image="img/大會嚮導.png" max="100" interval="500">
         <send_key key="Q" hold="100"/>
         <sleep ms="200"/>

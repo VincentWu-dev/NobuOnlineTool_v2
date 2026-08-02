@@ -16,6 +16,7 @@ class NobunagaVKKey(Enum):
     VK_ENTER = win32con.VK_RETURN
     VK_SHIFT = win32con.VK_SHIFT
     VK_S = 0x53
+    VK_Q = 0x51
     VK_A = 0x41
     VK_D = 0x44
     VK_W = 0x57
